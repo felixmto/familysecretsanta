@@ -14,12 +14,23 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: 'Nunito', sans-serif; color: var(--ink);
-    background: radial-gradient(ellipse at 50% 0%, #2f6b45 0%, var(--green) 55%, #0f2d1a 100%) fixed;
+    font-family: 'Nunito', sans-serif; color: var(--ink); background: #0b1d3a;
     min-height: 100vh; overflow-x: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 70px 12px 30px;
+    padding: 70px 14px 120px;
   }
+
+  /* ---------- Winter night scene ---------- */
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .star { animation: twinkle 3s ease-in-out infinite; }
+  .aurora { animation: aurora 12s ease-in-out infinite alternate; }
+  @keyframes aurora { 0% { opacity: .25; transform: translateX(-30px) skewX(-4deg); } 100% { opacity: .55; transform: translateX(30px) skewX(4deg); } }
+  .smoke { animation: smoke 6s ease-out infinite; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  @keyframes smoke { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 15% { opacity: .5; } 100% { transform: translate(30px,-110px) scale(2.2); opacity: 0; } }
+  .window-glow { animation: flicker 4s ease-in-out infinite; }
+  @keyframes flicker { 0%,100% { opacity: 1; } 45% { opacity: .85; } 50% { opacity: .95; } }
+  .shooting { animation: shoot 9s linear infinite; opacity: 0; }
+  @keyframes shoot { 0%,88% { opacity: 0; transform: translate(0,0); } 89% { opacity: 1; } 96% { opacity: 0; transform: translate(-420px,190px); } 100% { opacity: 0; } }
 
   /* ---------- String of lights ---------- */
   .lights { position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 5; pointer-events: none; }
@@ -27,150 +38,186 @@
   .bulb { animation: twinkle 1.6s ease-in-out infinite; }
   @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
-  /* ---------- Snow + background art ---------- */
-  .flake { position: fixed; top: -20px; color: #fff; pointer-events: none; z-index: 1;
-           animation: fall linear infinite; opacity: .85; }
-  @keyframes fall { to { transform: translate(var(--drift), 110vh) rotate(360deg); } }
-  .deco { position: fixed; z-index: 0; opacity: .14; pointer-events: none; }
-  .ground { position: fixed; bottom: -40px; left: -10%; right: -10%; height: 90px; background: #f4f7fb;
-            border-radius: 50% 50% 0 0; z-index: 0; opacity: .9; }
+  /* ---------- Snow (three depths) ---------- */
+  .flake { position: fixed; top: -20px; border-radius: 50%; background: #fff; pointer-events: none; animation: fall linear infinite; }
+  .flake.far { z-index: 1; filter: blur(1px); opacity: .5; }
+  .flake.mid { z-index: 2; opacity: .8; }
+  .flake.near { z-index: 20; filter: blur(1.5px); opacity: .9; }
+  @keyframes fall { to { transform: translate(var(--drift), 110vh); } }
 
   /* ---------- Card ---------- */
   .card {
-    position: relative; z-index: 10; width: 100%; max-width: 560px;
-    background: var(--cream); border-radius: 26px; padding: 26px 22px 24px; text-align: center;
-    box-shadow: 0 18px 50px rgba(0,0,0,.4), inset 0 0 0 6px var(--red), inset 0 0 0 9px #fff, inset 0 0 0 11px var(--green-mid);
+    position: relative; z-index: 10; width: 100%; max-width: 480px;
+    background: var(--cream); border-radius: 26px; padding: 30px 24px 26px; text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 0 0 6px var(--red), inset 0 0 0 9px #fff, inset 0 0 0 11px var(--green-mid);
+  }
+  .card::before { /* snow piled on top of the card */
+    content: ""; position: absolute; left: 14px; right: 14px; top: -12px; height: 22px; background: #fff;
+    border-radius: 14px 14px 6px 6px; box-shadow: 0 3px 0 rgba(160,190,220,.6);
   }
   h1 { font-family: 'Mountains of Christmas', cursive; color: var(--red); font-size: clamp(2.4rem, 9vw, 3.3rem);
        margin: 4px 0 0; line-height: 1; text-shadow: 2px 2px 0 #fff, 3px 3px 0 rgba(0,0,0,.08); }
   .year { display: inline-block; background: var(--green); color: #fff; border-radius: 99px; padding: 2px 12px;
           font-weight: 900; font-size: .85rem; letter-spacing: .08em; margin-top: 6px; }
-  .prompt { font-size: 1.25rem; font-weight: 700; margin: 18px 0 14px; }
+  .prompt { font-size: 1.2rem; font-weight: 700; margin: 18px 0 14px; color: #5a4a3a; }
   .step { animation: popIn .45s cubic-bezier(.68,-.55,.27,1.55); }
   .hidden { display: none !important; }
   @keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  /* ---------- Step 1: present tiles ---------- */
-  .family { margin: 16px 0 4px; }
-  .family-label { font-size: .78rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #8a7a6a; margin-bottom: 8px; }
-  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 12px; padding-top: 26px; }
-  .tile { background: none; border: 0; padding: 0; cursor: pointer; width: 92px; font-family: inherit; color: var(--ink); }
-  .tile .box { position: relative; width: 74px; height: 64px; margin: 0 auto 6px; border-radius: 8px;
-               background: var(--c); box-shadow: 0 5px 0 rgba(0,0,0,.18); transition: transform .15s; }
-  .tile .box::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; margin-left: -6px; background: var(--r); }
-  .tile .box::after { content: ""; position: absolute; left: -4px; right: -4px; top: -10px; height: 18px; border-radius: 6px;
-                      background: var(--c); filter: brightness(1.12); box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
-  .tile .bow { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 26px; z-index: 2; }
-  .tile .nm { font-weight: 900; font-size: 1.05rem; }
-  .tile:hover .box, .tile:focus-visible .box { transform: translateY(-4px) rotate(-3deg); }
-  .tile:active .box { transform: scale(.94); }
-
-  /* ---------- Step 2: age pad ---------- */
-  .who { font-family: 'Mountains of Christmas', cursive; font-size: 2.4rem; color: var(--green); margin: 10px 0 0; }
-  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
-  .num { font: 900 1.7rem 'Nunito', sans-serif; aspect-ratio: 1; border: 0; border-radius: 50%; cursor: pointer;
-         background: #fff; color: var(--red); box-shadow: 0 4px 0 #e2d6c6, inset 0 0 0 3px #f0e6d8; transition: transform .1s; }
-  .num:hover { transform: translateY(-2px); background: #fff3f1; }
-  .num:active { transform: translateY(2px); box-shadow: 0 2px 0 #e2d6c6, inset 0 0 0 3px #f0e6d8; }
-  .num:disabled { opacity: .35; cursor: not-allowed; }
-  .msg { min-height: 1.6em; margin: 14px 0 4px; font-weight: 700; color: var(--red); }
+  input {
+    width: 85%; padding: 14px; font: 700 1.35rem 'Nunito', sans-serif; text-align: center; color: var(--ink);
+    border: 3px solid #e6dccd; border-radius: 14px; outline: none; background: #fff; transition: border .2s, box-shadow .2s;
+  }
+  input:focus { border-color: var(--green-mid); box-shadow: 0 0 0 4px rgba(39,174,96,.15); }
+  input.age { width: 120px; font-size: 2rem; letter-spacing: .1em; }
+  .btn { font: 700 1.45rem 'Mountains of Christmas', cursive; background: var(--red); color: #fff; border: 0; border-radius: 99px;
+         padding: 12px 30px; cursor: pointer; box-shadow: 0 5px 0 var(--red-dark); margin-top: 16px; transition: transform .15s; }
+  .btn:hover { transform: scale(1.04); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--red-dark); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .msg { min-height: 1.5em; margin: 12px 0 0; font-weight: 700; color: var(--red); }
+  .who { font-family: 'Mountains of Christmas', cursive; font-size: 2.4rem; color: var(--green); margin: 14px 0 0; }
   .shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
-  .link { background: none; border: 0; color: #8a7a6a; font: 700 1rem 'Nunito', sans-serif; cursor: pointer; text-decoration: underline; margin-top: 6px; }
+  .link { background: none; border: 0; color: #8a7a6a; font: 700 1rem 'Nunito', sans-serif; cursor: pointer; text-decoration: underline; margin-top: 10px; }
 
-  /* ---------- Step 3: reveal ---------- */
-  .gift { position: relative; width: 150px; height: 150px; margin: 30px auto 6px; cursor: pointer; }
+  /* ---------- Reveal ---------- */
+  .gift { position: relative; width: 150px; height: 150px; margin: 26px auto 0; }
   .gift .base { position: absolute; bottom: 0; left: 10px; right: 10px; height: 100px; background: var(--red); border-radius: 10px; box-shadow: 0 8px 0 var(--red-dark); }
   .gift .base::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; margin-left: -11px; background: var(--gold); }
   .gift .lid { position: absolute; top: 24px; left: 0; right: 0; height: 34px; background: #d84332; border-radius: 8px; box-shadow: inset 0 -5px 0 rgba(0,0,0,.15);
                transform-origin: 20% 100%; transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s; z-index: 2; }
   .gift .lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; margin-left: -11px; background: var(--gold); }
   .gift .lid::after { content: "🎀"; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); font-size: 46px; }
-  .gift.wiggle { animation: wiggle .7s ease-in-out 2; }
+  .gift.wiggle { animation: wiggle .6s ease-in-out 2; }
   @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
   .gift.open .lid { transform: translate(-40px,-90px) rotate(-35deg); opacity: 0; }
   .gift.open .base { animation: glow 1.2s ease-out; }
   @keyframes glow { 0% { box-shadow: 0 8px 0 var(--red-dark), 0 0 0 0 rgba(241,196,15,.9); } 100% { box-shadow: 0 8px 0 var(--red-dark), 0 0 0 40px rgba(241,196,15,0); } }
-  .tap-hint { font-weight: 700; color: #8a7a6a; }
+  .reveal { margin-top: 14px; }
   .reveal .small { font-size: 1.05rem; color: #6b5b4b; }
   .reveal .target { font-family: 'Mountains of Christmas', cursive; color: var(--red); font-size: clamp(3rem, 14vw, 4.4rem); line-height: 1.05; margin: 6px 0; }
-  .reveal .hint { display: inline-block; background: #eaf6ee; color: var(--green); border-radius: 12px; padding: 8px 14px; font-weight: 700; margin: 6px 0 14px; }
-  .btn { font: 700 1.5rem 'Mountains of Christmas', cursive; background: var(--red); color: #fff; border: 0; border-radius: 99px;
-         padding: 12px 30px; cursor: pointer; box-shadow: 0 5px 0 var(--red-dark); }
-  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--red-dark); }
+  .reveal .hint { display: inline-block; background: #eaf6ee; color: var(--green); border-radius: 12px; padding: 8px 14px; font-weight: 700; margin: 6px 0 4px; }
   .timer { font-size: .85rem; color: #a0907f; margin-top: 10px; }
 
   .confetti { position: fixed; top: -10px; width: 10px; height: 14px; z-index: 50; pointer-events: none; border-radius: 2px;
               animation: confetti-fall 2.8s cubic-bezier(.2,.6,.4,1) forwards; }
   @keyframes confetti-fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
 
-  @media (max-width: 420px) {
-    .card { padding: 22px 12px 20px; }
-    .tiles { gap: 22px 6px; } .tile { width: 72px; } .tile .box { width: 60px; height: 52px; } .tile .nm { font-size: .95rem; }
-    .pad { gap: 8px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .flake, .bulb, .confetti { display: none; } }
+  @media (max-width: 420px) { .card { padding: 26px 14px 22px; } }
+  @media (prefers-reduced-motion: reduce) { .flake, .bulb, .confetti, .star, .aurora, .smoke, .shooting { animation: none !important; } .flake, .confetti, .shooting { display: none; } }
 </style>
 </head>
 <body>
 
+<!-- Winter night scene: sky, aurora, moon, mountains, snowy hills, pines, cabin, snowman -->
+<svg id="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07152e"/><stop offset=".45" stop-color="#16325c"/><stop offset=".8" stop-color="#3d6299"/><stop offset="1" stop-color="#7d9cc9"/>
+    </linearGradient>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff8d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aur" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3cf2b0" stop-opacity="0"/><stop offset=".3" stop-color="#3cf2b0"/><stop offset=".65" stop-color="#7a8bff"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <radialGradient id="winGlow"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdcee"/><stop offset="1" stop-color="#9fb6d6"/></linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fb"/><stop offset="1" stop-color="#c3d4ea"/></linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe9f6"/></linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <g id="stars"></g>
+  <line class="shooting" x1="1150" y1="90" x2="1210" y2="62" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <!-- aurora -->
+  <g filter="url(#soft)">
+    <path class="aurora" d="M-50 230 C 250 120, 450 300, 760 170 S 1250 120, 1500 210 L1500 270 C 1200 200, 1000 260, 760 240 S 300 230, -50 300 Z" fill="url(#aur)" opacity=".4"/>
+  </g>
+  <!-- moon -->
+  <circle cx="1180" cy="150" r="120" fill="url(#moonGlow)"/>
+  <circle cx="1180" cy="150" r="46" fill="#fdf6d8"/>
+  <circle cx="1165" cy="138" r="9" fill="#efe5bd"/><circle cx="1198" cy="165" r="6" fill="#efe5bd"/><circle cx="1190" cy="132" r="4" fill="#efe5bd"/>
+  <!-- far mountains with snow caps -->
+  <path d="M0 560 L140 430 L230 500 L360 360 L470 470 L560 410 L700 520 L820 380 L950 490 L1060 400 L1180 500 L1300 390 L1440 480 L1440 900 L0 900 Z" fill="#33507d"/>
+  <path d="M360 360 L330 390 L350 385 L365 400 L380 385 L395 392 Z M820 380 L790 412 L812 404 L826 418 L840 404 L856 410 Z M1300 390 L1272 420 L1292 413 L1305 428 L1318 414 L1333 420 Z M140 430 L118 452 L135 448 L146 460 L158 450 L168 456 Z M1060 400 L1040 422 L1056 418 L1066 430 L1077 420 L1088 425 Z" fill="#e8f0fa"/>
+  <!-- far hill + tree line -->
+  <path d="M0 600 C 200 560, 380 590, 560 575 S 980 540, 1180 575 S 1380 590, 1440 580 L1440 900 L0 900 Z" fill="url(#hillFar)"/>
+  <g id="treesFar"></g>
+  <!-- mid hill with cabin -->
+  <path d="M0 680 C 180 640, 420 620, 640 650 S 1060 700, 1440 640 L1440 900 L0 900 Z" fill="url(#hillMid)"/>
+  <g id="treesMid"></g>
+  <g transform="translate(1040 600)">
+    <circle cx="40" cy="40" r="90" fill="url(#winGlow)" class="window-glow" opacity=".5"/>
+    <rect x="64" y="-36" width="16" height="40" fill="#5b3a2a"/>
+    <rect x="62" y="-40" width="20" height="8" rx="4" fill="#fff"/>
+    <circle class="smoke" cx="72" cy="-46" r="10" fill="#d6e1ef"/>
+    <circle class="smoke" cx="72" cy="-46" r="10" fill="#d6e1ef" style="animation-delay:2s"/>
+    <circle class="smoke" cx="72" cy="-46" r="10" fill="#d6e1ef" style="animation-delay:4s"/>
+    <rect x="-10" y="12" width="110" height="62" fill="#7a4a2e"/>
+    <path d="M-10 22 H100 M-10 34 H100 M-10 46 H100 M-10 58 H100" stroke="#5b3a2a" stroke-width="2"/>
+    <path d="M-24 18 L45 -34 L114 18 Z" fill="#8c2f24"/>
+    <path d="M-28 20 L45 -38 L118 20 L108 22 Q 90 12 70 20 Q 50 10 30 20 Q 10 12 -18 22 Z" fill="#fff"/>
+    <rect class="window-glow" x="4" y="30" width="24" height="22" rx="2" fill="#ffd36b"/>
+    <path d="M16 30 V52 M4 41 H28" stroke="#7a4a2e" stroke-width="3"/>
+    <rect x="58" y="34" width="26" height="40" rx="2" fill="#4a2c1d"/>
+    <circle cx="78" cy="55" r="2" fill="#f1c40f"/>
+    <path d="M60 30 Q 71 24 82 30" fill="none" stroke="#27ae60" stroke-width="5"/>
+    <circle cx="71" cy="30" r="4" fill="#c0392b"/>
+  </g>
+  <!-- near hill with snowman -->
+  <path d="M0 770 C 260 720, 520 750, 760 740 S 1200 720, 1440 760 L1440 900 L0 900 Z" fill="url(#hillNear)"/>
+  <g id="treesNear"></g>
+  <g transform="translate(250 700)">
+    <ellipse cx="0" cy="80" rx="52" ry="10" fill="#c9d8ea"/>
+    <circle cx="0" cy="48" r="38" fill="#fff" stroke="#d5e2f0" stroke-width="3"/>
+    <circle cx="0" cy="-4" r="26" fill="#fff" stroke="#d5e2f0" stroke-width="3"/>
+    <path d="M-24 6 Q 0 18 24 6 L22 14 Q 0 24 -22 14 Z" fill="#c0392b"/>
+    <path d="M14 12 L22 38 L30 36 L22 12 Z" fill="#a93226"/>
+    <rect x="-18" y="-46" width="36" height="22" rx="3" fill="#2b2b38"/>
+    <rect x="-26" y="-28" width="52" height="6" rx="3" fill="#2b2b38"/>
+    <rect x="-18" y="-34" width="36" height="5" fill="#c0392b"/>
+    <circle cx="-9" cy="-8" r="3" fill="#222"/><circle cx="9" cy="-8" r="3" fill="#222"/>
+    <path d="M0 -2 L24 2 L0 4 Z" fill="#e67e22"/>
+    <circle cx="0" cy="34" r="3.5" fill="#222"/><circle cx="0" cy="50" r="3.5" fill="#222"/><circle cx="0" cy="66" r="3.5" fill="#222"/>
+    <path d="M-36 40 L-70 18 M-58 26 L-66 12" stroke="#5b3a2a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M36 40 L70 22 M60 27 L72 14" stroke="#5b3a2a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
+
 <!-- String of lights -->
 <div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
 
-<!-- Background elves + candy canes (reused symbols) -->
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="elf" viewBox="0 0 100 100">
-    <polygon points="12,48 26,42 14,34" fill="#ffccb3"/><polygon points="88,48 74,42 86,34" fill="#ffccb3"/>
-    <circle cx="50" cy="55" r="27" fill="#ffccb3"/>
-    <path d="M22 44 Q48 -8 82 12 Q66 20 78 44 Z" fill="#27ae60"/>
-    <circle cx="82" cy="12" r="7" fill="#f1c40f"/>
-    <rect x="20" y="38" width="60" height="10" rx="5" fill="#c0392b"/>
-    <circle cx="41" cy="56" r="3.5"/><circle cx="59" cy="56" r="3.5"/>
-    <circle cx="35" cy="64" r="4" fill="#f5a3a3"/><circle cx="65" cy="64" r="4" fill="#f5a3a3"/>
-    <path d="M40 67 Q50 75 60 67" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
-  </symbol>
-  <symbol id="cane" viewBox="0 0 100 100">
-    <path d="M62 95 V30 A20 20 0 0 0 22 30" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
-    <path d="M62 95 V30 A20 20 0 0 0 22 30" fill="none" stroke="#c0392b" stroke-width="14" stroke-linecap="round" stroke-dasharray="8 10"/>
-  </symbol>
-</svg>
-<svg class="deco" style="top:12%;left:3%;width:100px;transform:rotate(-10deg)"><use href="#elf"/></svg>
-<svg class="deco" style="top:18%;right:4%;width:80px;transform:rotate(-25deg)"><use href="#cane"/></svg>
-<svg class="deco" style="top:50%;left:4%;width:90px;transform:rotate(30deg)"><use href="#cane"/></svg>
-<svg class="deco" style="bottom:16%;right:7%;width:120px;transform:rotate(12deg)"><use href="#elf"/></svg>
-<svg class="deco" style="bottom:12%;left:8%;width:85px;transform:rotate(-15deg)"><use href="#elf"/></svg>
-<svg class="deco" style="top:8%;left:46%;width:60px;transform:rotate(-30deg)"><use href="#cane"/></svg>
-<div class="ground" aria-hidden="true"></div>
-
-<main class="card">
+<main class="card" id="card">
   <h1>Secret Santa</h1>
   <div class="year" id="year">2026</div>
 
-  <!-- Step 1: pick your name -->
+  <!-- Step 1: type your name -->
   <section id="step-name" class="step">
-    <p class="prompt">Tap the present with <u>your</u> name! 🎁</p>
-    <div id="families"></div>
+    <p class="prompt">Ho Ho Ho! What's your name?</p>
+    <input id="nameInput" type="text" placeholder="Your first name" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <br><button class="btn" id="nameBtn">Next ➜</button>
+    <p class="msg" id="name-msg" role="alert"></p>
   </section>
 
-  <!-- Step 2: confirm your age -->
+  <!-- Step 2: type your age -->
   <section id="step-age" class="step hidden">
     <p class="who" id="hi"></p>
-    <p class="prompt">How old are you?</p>
-    <div class="pad" id="pad"></div>
+    <p class="prompt">Just to be sure it's really you...<br>how old are you?</p>
+    <input id="ageInput" class="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="?" autocomplete="off">
+    <br><button class="btn" id="ageBtn">Unlock my Secret Santa!</button>
     <p class="msg" id="age-msg" role="alert"></p>
     <button class="link" id="back">← That's not me</button>
   </section>
 
-  <!-- Step 3: unwrap -->
+  <!-- Step 3: the present opens itself -->
   <section id="step-gift" class="step hidden">
-    <div class="gift" id="gift" role="button" aria-label="Open your present"><div class="lid"></div><div class="base"></div></div>
-    <p class="tap-hint" id="tap-hint">Tap the present to open it!</p>
+    <div class="gift" id="gift"><div class="lid"></div><div class="base"></div></div>
     <div class="reveal hidden" id="reveal">
       <div class="small">You are the Secret Santa for...</div>
       <div class="target" id="target"></div>
       <div class="hint" id="hint"></div>
-      <div class="small">Shh! Don't tell anyone! 🤫</div>
-      <p><button class="btn" id="hide">Hide it! 🙈</button></p>
+      <div class="small" style="margin-top:8px">Shh! Don't tell anyone! 🤫</div>
+      <button class="btn" id="hide">Hide it! 🙈</button>
       <div class="timer" id="timer"></div>
     </div>
   </section>
@@ -180,98 +227,127 @@
 // Generated by scripts/make_pairings.py. Do not edit by hand.
 // Each blob opens only with the kid's name + age.
 window.SANTA_YEAR = 2026;
-window.SANTA_GROUPS = [{"family": "Agnes & Bayan", "kids": ["Alana", "Marina", "Zander", "Zavien"]}, {"family": "Clare & Frank", "kids": ["Jonah", "Marie"]}, {"family": "Clare & Lai", "kids": ["Isaac", "Ian"]}, {"family": "Cecilia & John", "kids": ["Isabel", "Nathan"]}];
 window.SANTA_BLOBS = {
  "Alana": {
-  "s": "a3bd3b9c50b7c51b",
-  "c": "9aac535a2a15556bd8701af3aadfcc941dead26357800044c0",
-  "t": "4b367d9c2c70f22c46d41ff76921d502"
+  "s": "9d48a6fd3f2a1056",
+  "c": "736ff55e7858bc0163ec7ac4a642c27fa4d9a5464a5be70656",
+  "t": "7a78821ff288af8b5f4298811a42cdd2"
  },
  "Marie": {
-  "s": "6029598472ea5b25",
-  "c": "335cbb8353a1de7c75db3e8744e7d247ce1c8de8b2358a78a4cb",
-  "t": "1515e898a27dd9818af47e26724f37e0"
+  "s": "05680f53bfafc059",
+  "c": "f573fab8d1f81563bc835444fffeca4bec09e2d84d438f5a4455",
+  "t": "fea57bb52a4da4e6b0de9c9d4bf9d591"
  },
  "Isabel": {
-  "s": "b87939a0dba76071",
-  "c": "341b0d818cacd2974fb092121fa37334e88f3ca2e3be4bfd9c1521",
-  "t": "8995c0f32ab1a4ef65cdfdd5e6d17d9f"
+  "s": "3ded846690ea898d",
+  "c": "57b70436d378b98448f2f191563060813275fba47773499cf2246a",
+  "t": "a2eeadd66b426ab393107287c0b600d1"
  },
  "Marina": {
-  "s": "15beb1075eaf9ac6",
-  "c": "9fa1e579e01b3990c1eee1a1d1f80b96ea4bd12450108388f5d3",
-  "t": "244f592939811e40c9eea286dc54ac3e"
+  "s": "bb4faa3ad94a85b9",
+  "c": "8b978b2eaa03242952e98c6d86fa6e9077fa081d4f0bec916180",
+  "t": "2c4ae435e1a1f26674df50ed6e065068"
  },
  "Nathan": {
-  "s": "98b1287de35975e4",
-  "c": "49440d3e3fbfe40e188cda300c5f39bd74d66af36b60932b1a3e",
-  "t": "613fe62e07db26b7ed08885d9f8bd32d"
+  "s": "e8d6ac309a4d2666",
+  "c": "99ef92e7159c5b0aa98e090cbfdccc19217d77929c9200399a5c",
+  "t": "93ac82f81ecc1d29b2f66d67eabdfe04"
  },
  "Zander": {
-  "s": "e21dcf9381c9564c",
-  "c": "e72cadee1e14f81b17864f21ff3ba899758bdd3327206a6122",
-  "t": "97605f616fb6c34c2dc03e6feb2ea8a6"
+  "s": "d6482e4d92879db2",
+  "c": "0a94dd215dfd2d8b6c1260ce8995dffde74262e20720348a97",
+  "t": "df7be5b6c252000be6cbb834089ba900"
  },
  "Isaac": {
-  "s": "4f999abf20377d17",
-  "c": "eb28546fcc32735d5fe1f7234c1d5857f8b99af0b81d8741ed",
-  "t": "01b92bd97d6d8528869da0041a0aa2a1"
+  "s": "23087e72d7e9f364",
+  "c": "698fb3f0b0cb9d5c68a61a305ade720ee183b49846e7bcc648",
+  "t": "5e7fda6129fae3aec6d25e9e407f36a8"
  },
  "Jonah": {
-  "s": "43ec53212eea3cc1",
-  "c": "facb6a1972209673461390164c89d1c80d50227d8851e691d102",
-  "t": "70cf5498971d76acda929e3139f20caa"
+  "s": "58416a227d0daf92",
+  "c": "69945dd893463b020a5e26bb424d8d8eb66a6738a97cebbdd3d5",
+  "t": "a4147f285df8136a48aa19b3dd3f0c19"
  },
  "Zavien": {
-  "s": "ee350ce2a8a01353",
-  "c": "25da0f9703875c33f6072909919a803cc0dd66708d818a",
-  "t": "376bd613f5d1ee5d01307b41ed932db6"
+  "s": "f7d7f381310c8dd5",
+  "c": "2a33bf90b930a268844999a531ab09b2aa1a5bfeb82a4e",
+  "t": "3964e4ada63bc1ee6b09d5f770ea4db2"
  },
  "Ian": {
-  "s": "8b9090998a29d5fc",
-  "c": "8216ec2476099bb7b1bde5ea2b0f3a8afed9f0e09fec98fdc789",
-  "t": "85f68ca1f3b50663abec374a6eeca1a9"
+  "s": "f452f822a48382b6",
+  "c": "32574e744b18beb10d16cdb6f1c2632afac1f22cf97ce81580b9",
+  "t": "a1363cc3eb373b34a5a88cc578db927f"
  }
 };
 /*SANTA-DATA-END*/</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const PALETTE = [["#c0392b","#f1c40f"],["#27ae60","#fff"],["#2e86de","#f1c40f"],["#8e44ad","#fff"],["#e67e22","#fff"],
-                   ["#16a085","#e74c3c"],["#d35400","#27ae60"],["#2c3e50","#f1c40f"],["#e84393","#fff"],["#0984e3","#e74c3c"]];
+  const NS = "http://www.w3.org/2000/svg";
   const MAX_TRIES = 3, LOCK_MIN = 10, HIDE_AFTER = 30;
   let kid = null, hideTimer = null;
 
   $("year").textContent = window.SANTA_YEAR;
 
-  // ---------- Decorations ----------
+  // ---------- Scene: stars + snowy pine trees ----------
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 140; i++) {
+    const s = document.createElementNS(NS, "circle");
+    s.setAttribute("cx", rnd() * 1440); s.setAttribute("cy", rnd() * 420);
+    s.setAttribute("r", rnd() < .9 ? .6 + rnd() * 1.1 : 1.8 + rnd());
+    s.setAttribute("fill", "#fff"); s.setAttribute("class", "star");
+    s.style.animationDelay = (rnd() * 3) + "s"; s.style.animationDuration = (2 + rnd() * 3) + "s";
+    $("stars").appendChild(s);
+  }
+  function pine(x, y, h, color) {
+    const g = document.createElementNS(NS, "g");
+    let html = `<rect x="${x - h*.04}" y="${y - h*.14}" width="${h*.08}" height="${h*.16}" fill="#4a3426"/>`;
+    const tiers = [[0, .45, .22], [.25, .7, .32], [.48, .88, .42]]; // [top, bottom, half-width] as fractions of h
+    for (const [t, b, hw] of tiers) {
+      const top = y - h + t * h, bot = y - h + b * h, half = hw * h;
+      html += `<path d="M${x} ${top} L${x + half} ${bot} L${x - half} ${bot} Z" fill="${color}"/>` +
+              `<path d="M${x} ${top} L${x + half*.42} ${top + (bot-top)*.42} Q ${x + half*.15} ${top + (bot-top)*.55} ${x} ${top + (bot-top)*.46} Q ${x - half*.15} ${top + (bot-top)*.55} ${x - half*.42} ${top + (bot-top)*.42} Z" fill="#fff" opacity=".92"/>` +
+              `<path d="M${x - half} ${bot} Q ${x - half*.5} ${bot - h*.05} ${x} ${bot - h*.02} Q ${x + half*.5} ${bot - h*.05} ${x + half} ${bot} Z" fill="#fff" opacity=".85"/>`;
+    }
+    g.innerHTML = html; return g;
+  }
+  const rows = [
+    ["treesFar",  [40,110,170,300,420,640,700,760,900,1010,1230,1290,1380], 592, 55, "#2d4f66"],
+    ["treesMid",  [60,150,480,560,880,950,1250,1330,1400], 668, 95, "#1f4a3d"],
+    ["treesNear", [20,110,560,1180,1290,1420], 782, 160, "#173b2c"],
+  ];
+  for (const [id, xs, baseY, h, col] of rows)
+    xs.forEach(x => $(id).appendChild(pine(x, baseY + (rnd() - .5) * 16, h * (.8 + rnd() * .4), col)));
+
+  // ---------- String of lights ----------
   function drawLights() {
     const svg = $("lights"), w = window.innerWidth, n = Math.max(8, Math.round(w / 55));
     const colors = ["#e74c3c","#f1c40f","#2ecc71","#3498db","#e67e22","#ff7eb6"];
     svg.setAttribute("viewBox", `0 0 ${w} 60`);
-    let wire = `<path d="M0 8 ${Array.from({length:n}, (_, i) => `Q ${(i+.5)*w/n} 34 ${(i+1)*w/n} 8`).join(" ")}" fill="none" stroke="#173a22" stroke-width="2"/>`;
-    let bulbs = "";
+    let out = `<path d="M0 8 ${Array.from({length:n}, (_, i) => `Q ${(i+.5)*w/n} 34 ${(i+1)*w/n} 8`).join(" ")}" fill="none" stroke="#0c1a2c" stroke-width="2"/>`;
     for (let i = 0; i < n; i++) {
-      const x = (i + .5) * w / n, y = 21, c = colors[i % colors.length];
-      bulbs += `<rect x="${x-3}" y="${y-2}" width="6" height="6" fill="#2d2d2d"/>` +
-               `<ellipse class="bulb" style="animation-delay:${(i%4)*.4}s" cx="${x}" cy="${y+11}" rx="6" ry="9" fill="${c}"/>` +
-               `<ellipse class="bulb" style="animation-delay:${(i%4)*.4}s;filter:blur(6px)" cx="${x}" cy="${y+11}" rx="9" ry="12" fill="${c}" opacity=".6"/>`;
+      const x = (i + .5) * w / n, y = 21, c = colors[i % colors.length], d = (i % 4) * .4;
+      out += `<rect x="${x-3}" y="${y-2}" width="6" height="6" fill="#2d2d2d"/>` +
+             `<ellipse class="bulb" style="animation-delay:${d}s;filter:blur(6px)" cx="${x}" cy="${y+11}" rx="10" ry="13" fill="${c}" opacity=".6"/>` +
+             `<ellipse class="bulb" style="animation-delay:${d}s" cx="${x}" cy="${y+11}" rx="6" ry="9" fill="${c}"/>`;
     }
-    svg.innerHTML = wire + bulbs;
+    svg.innerHTML = out;
   }
   drawLights(); addEventListener("resize", drawLights);
 
-  for (let i = 0; i < 60; i++) {
-    const f = document.createElement("div");
-    f.className = "flake"; f.textContent = "❄❅❆•"[i % 4];
-    f.style.left = Math.random() * 100 + "vw";
-    f.style.fontSize = (8 + Math.random() * 16) + "px";
-    f.style.opacity = .4 + Math.random() * .6;
-    f.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
-    f.style.animationDuration = (7 + Math.random() * 10) + "s";
-    f.style.animationDelay = (-Math.random() * 17) + "s";
-    document.body.appendChild(f);
-  }
+  // ---------- Snow: far (behind card), mid, near (in front, blurry) ----------
+  [["far", 70, 2, 4, 14, 22], ["mid", 45, 4, 7, 9, 15], ["near", 12, 8, 13, 5, 8]].forEach(([cls, n, sMin, sMax, tMin, tMax]) => {
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement("div"), size = sMin + Math.random() * (sMax - sMin), dur = tMin + Math.random() * (tMax - tMin);
+      f.className = "flake " + cls;
+      f.style.width = f.style.height = size + "px";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.setProperty("--drift", (Math.random() * 140 - 70) + "px");
+      f.style.animationDuration = dur + "s";
+      f.style.animationDelay = (-Math.random() * dur) + "s";
+      document.body.appendChild(f);
+    }
+  });
 
   function confetti() {
     const colors = ["#e74c3c","#f1c40f","#2ecc71","#3498db","#fff","#ff7eb6"];
@@ -291,55 +367,44 @@ window.SANTA_BLOBS = {
   // ---------- Steps ----------
   function show(step) {
     ["step-name","step-age","step-gift"].forEach(s => $(s).classList.toggle("hidden", s !== step));
+    const focus = { "step-name": "nameInput", "step-age": "ageInput" }[step];
+    if (focus) setTimeout(() => $(focus).focus(), 50);
   }
+  function shake() { const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
 
-  let ci = 0;
-  for (const g of window.SANTA_GROUPS) {
-    const fam = document.createElement("div");
-    fam.className = "family";
-    fam.innerHTML = `<div class="family-label">${g.family}</div><div class="tiles"></div>`;
-    for (const name of g.kids) {
-      const [c, r] = PALETTE[ci++ % PALETTE.length];
-      const b = document.createElement("button");
-      b.className = "tile";
-      b.innerHTML = `<div class="box" style="--c:${c};--r:${r}"><span class="bow">🎀</span></div><div class="nm">${name}</div>`;
-      b.onclick = () => pickKid(name);
-      fam.querySelector(".tiles").appendChild(b);
-    }
-    $("families").appendChild(fam);
+  const KIDS = Object.keys(window.SANTA_BLOBS);
+  function submitName() {
+    const typed = ($("nameInput").value.trim().toLowerCase().split(/\s+/)[0]) || "";
+    if (!typed) { $("name-msg").textContent = "Type your name first! ✏️"; shake(); return; }
+    const match = KIDS.find(k => k.toLowerCase() === typed);
+    if (!match) { $("name-msg").textContent = "Hmm, I don't know that name. Check your spelling!"; shake(); return; }
+    kid = match;
+    $("name-msg").textContent = "";
+    $("hi").textContent = `Hi ${kid}! 🎅`;
+    $("ageInput").value = ""; $("age-msg").textContent = "";
+    show("step-age");
+    refreshLock();
   }
-
-  for (let a = 3; a <= 12; a++) {
-    const b = document.createElement("button");
-    b.className = "num"; b.textContent = a;
-    b.onclick = () => tryAge(a);
-    $("pad").appendChild(b);
-  }
-
-  $("back").onclick = () => show("step-name");
+  $("nameBtn").onclick = submitName;
+  $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") submitName(); });
+  $("ageBtn").onclick = () => submitAge();
+  $("ageInput").addEventListener("keydown", e => { if (e.key === "Enter") submitAge(); });
+  $("ageInput").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+  $("back").onclick = () => { $("nameInput").value = ""; show("step-name"); };
 
   // ---------- Lockout (per device) ----------
-  const lockKey = n => "fss-lock-" + window.SANTA_YEAR + "-" + n.toLowerCase();
   const mem = {};
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return mem[k] || null; } },
                   set: (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } } };
+  const lockKey = n => "fss-lock-" + window.SANTA_YEAR + "-" + n.toLowerCase();
   const getLock = n => JSON.parse(store.get(lockKey(n)) || '{"tries":0,"until":0}');
   const setLock = (n, v) => store.set(lockKey(n), JSON.stringify(v));
 
   function refreshLock() {
-    const l = getLock(kid), mins = Math.ceil((l.until - Date.now()) / 60000);
-    const locked = mins > 0;
-    document.querySelectorAll(".num").forEach(b => b.disabled = locked);
+    const mins = Math.ceil((getLock(kid).until - Date.now()) / 60000), locked = mins > 0;
+    $("ageBtn").disabled = locked; $("ageInput").disabled = locked;
     if (locked) $("age-msg").textContent = `Too many guesses! Go get a grown-up and try again in ${mins} min. ⏳`;
     return locked;
-  }
-
-  function pickKid(name) {
-    kid = name;
-    $("hi").textContent = `Hi ${name}!`;
-    $("age-msg").textContent = "";
-    show("step-age");
-    refreshLock();
   }
 
   // ---------- Decryption (matches scripts/make_pairings.py) ----------
@@ -398,35 +463,33 @@ window.SANTA_BLOBS = {
     return JSON.parse(new TextDecoder().decode(out));
   }
 
-  function tryAge(age) {
+  function submitAge() {
     if (refreshLock()) return;
+    const age = parseInt($("ageInput").value, 10);
+    if (!age) { $("age-msg").textContent = "Type your age! 🔢"; shake(); return; }
     const result = open(kid, age);
     if (!result) {
       const l = getLock(kid);
       l.tries++;
       if (l.tries >= MAX_TRIES) { l.tries = 0; l.until = Date.now() + LOCK_MIN * 60000; }
       setLock(kid, l);
-      const card = document.querySelector(".card");
-      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      $("ageInput").value = "";
+      shake();
       if (!refreshLock()) $("age-msg").textContent = "Hmm, that's not right! Ask a grown-up 🤔";
       return;
     }
     setLock(kid, { tries: 0, until: 0 });
+    $("ageInput").blur();
     $("target").textContent = result.to + "!";
     $("hint").textContent = `🎈 ${result.to} is ${result.age} years old`;
     $("reveal").classList.add("hidden");
-    $("tap-hint").classList.remove("hidden");
-    const gift = $("gift");
-    gift.className = "gift wiggle";
-    gift.onclick = unwrap;
+    $("gift").className = "gift wiggle";
     show("step-gift");
+    setTimeout(unwrap, 1300);
   }
 
   function unwrap() {
-    const gift = $("gift");
-    if (gift.classList.contains("open")) return;
-    gift.className = "gift open";
-    $("tap-hint").classList.add("hidden");
+    $("gift").className = "gift open";
     confetti();
     setTimeout(() => {
       $("reveal").classList.remove("hidden");
@@ -444,6 +507,7 @@ window.SANTA_BLOBS = {
   function hideIt() {
     clearInterval(hideTimer);
     $("target").textContent = "";
+    $("nameInput").value = ""; $("ageInput").value = "";
     kid = null;
     show("step-name");
   }
