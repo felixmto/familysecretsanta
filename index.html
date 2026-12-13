@@ -17,7 +17,7 @@
     font-family: 'Nunito', sans-serif; color: var(--ink); background: #0b1d3a;
     min-height: 100vh; overflow-x: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 70px 14px 120px;
+    padding: 40px 14px 120px;
   }
 
   /* ---------- Winter night scene ---------- */
@@ -32,11 +32,17 @@
   .shooting { animation: shoot 9s linear infinite; opacity: 0; }
   @keyframes shoot { 0%,88% { opacity: 0; transform: translate(0,0); } 89% { opacity: 1; } 96% { opacity: 0; transform: translate(-420px,190px); } 100% { opacity: 0; } }
 
-  /* ---------- String of lights ---------- */
-  .lights { position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 5; pointer-events: none; }
-  .lights svg { width: 100%; height: 100%; }
-  .bulb { animation: twinkle 1.6s ease-in-out infinite; }
   @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ---------- Family polaroid ---------- */
+  .polaroid { position: relative; background: #fff; padding: 10px 10px 8px; margin: 22px auto 4px; max-width: 360px;
+              transform: rotate(-2.5deg); box-shadow: 0 10px 24px rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.12); transition: transform .3s; }
+  .polaroid:hover { transform: rotate(0) scale(1.02); }
+  .polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 1400/935; object-fit: cover; background: #e9eef5; }
+  .polaroid figcaption { font-family: 'Mountains of Christmas', cursive; font-size: 1.5rem; color: var(--green); padding-top: 6px; }
+  .polaroid::before { /* tape */
+    content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; transform: rotate(3deg);
+    background: rgba(255,250,220,.75); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 
   /* ---------- Snow (three depths) ---------- */
   .flake { position: fixed; top: -20px; border-radius: 50%; background: #fff; pointer-events: none; animation: fall linear infinite; }
@@ -105,7 +111,7 @@
   @keyframes confetti-fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
 
   @media (max-width: 420px) { .card { padding: 26px 14px 22px; } }
-  @media (prefers-reduced-motion: reduce) { .flake, .bulb, .confetti, .star, .aurora, .smoke, .shooting { animation: none !important; } .flake, .confetti, .shooting { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .flake, .confetti, .star, .aurora, .smoke, .shooting { animation: none !important; } .flake, .confetti, .shooting { display: none; } }
 </style>
 </head>
 <body>
@@ -184,15 +190,16 @@
   </g>
 </svg>
 
-<!-- String of lights -->
-<div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
-
 <main class="card" id="card">
   <h1>Secret Santa</h1>
   <div class="year" id="year">2026</div>
 
   <!-- Step 1: type your name -->
   <section id="step-name" class="step">
+    <figure class="polaroid">
+      <img src="family.jpg" alt="The whole family together" width="1400" height="935">
+      <figcaption>The whole crew! 🎄</figcaption>
+    </figure>
     <p class="prompt">Ho Ho Ho! What's your name?</p>
     <input id="nameInput" type="text" placeholder="Your first name" autocomplete="off" autocapitalize="words" spellcheck="false">
     <br><button class="btn" id="nameBtn">Next ➜</button>
@@ -318,22 +325,6 @@ window.SANTA_BLOBS = {
   ];
   for (const [id, xs, baseY, h, col] of rows)
     xs.forEach(x => $(id).appendChild(pine(x, baseY + (rnd() - .5) * 16, h * (.8 + rnd() * .4), col)));
-
-  // ---------- String of lights ----------
-  function drawLights() {
-    const svg = $("lights"), w = window.innerWidth, n = Math.max(8, Math.round(w / 55));
-    const colors = ["#e74c3c","#f1c40f","#2ecc71","#3498db","#e67e22","#ff7eb6"];
-    svg.setAttribute("viewBox", `0 0 ${w} 60`);
-    let out = `<path d="M0 8 ${Array.from({length:n}, (_, i) => `Q ${(i+.5)*w/n} 34 ${(i+1)*w/n} 8`).join(" ")}" fill="none" stroke="#0c1a2c" stroke-width="2"/>`;
-    for (let i = 0; i < n; i++) {
-      const x = (i + .5) * w / n, y = 21, c = colors[i % colors.length], d = (i % 4) * .4;
-      out += `<rect x="${x-3}" y="${y-2}" width="6" height="6" fill="#2d2d2d"/>` +
-             `<ellipse class="bulb" style="animation-delay:${d}s;filter:blur(6px)" cx="${x}" cy="${y+11}" rx="10" ry="13" fill="${c}" opacity=".6"/>` +
-             `<ellipse class="bulb" style="animation-delay:${d}s" cx="${x}" cy="${y+11}" rx="6" ry="9" fill="${c}"/>`;
-    }
-    svg.innerHTML = out;
-  }
-  drawLights(); addEventListener("resize", drawLights);
 
   // ---------- Snow: far (behind card), mid, near (in front, blurry) ----------
   [["far", 70, 2, 4, 14, 22], ["mid", 45, 4, 7, 9, 15], ["near", 12, 8, 13, 5, 8]].forEach(([cls, n, sMin, sMax, tMin, tMax]) => {
