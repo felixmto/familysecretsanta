@@ -236,54 +236,59 @@
 window.SANTA_YEAR = 2026;
 window.SANTA_BLOBS = {
  "Alana": {
-  "s": "9d48a6fd3f2a1056",
-  "c": "736ff55e7858bc0163ec7ac4a642c27fa4d9a5464a5be70656",
-  "t": "7a78821ff288af8b5f4298811a42cdd2"
+  "s": "4b53f54b6b0f4a10",
+  "c": "d19682f93f64f1611a2958052daa2566cf1558755f86c8fed9af98b4a32b58a623a5e044e926",
+  "t": "1b681b5f57efe57e2222f7a3a89b01c3"
  },
  "Marie": {
-  "s": "05680f53bfafc059",
-  "c": "f573fab8d1f81563bc835444fffeca4bec09e2d84d438f5a4455",
-  "t": "fea57bb52a4da4e6b0de9c9d4bf9d591"
+  "s": "b86ef64067bb2954",
+  "c": "1f6a6457c4185dd457b72606c12e0a62b65d062f0bdb13417b1a",
+  "t": "4ebfb357500be9514924ad14ba146787"
  },
  "Isabel": {
-  "s": "3ded846690ea898d",
-  "c": "57b70436d378b98448f2f191563060813275fba47773499cf2246a",
-  "t": "a2eeadd66b426ab393107287c0b600d1"
+  "s": "6896e1677cec9ffd",
+  "c": "27801bbacda34e3a4bc91a78c6c0fe824cddd681843559b54e03ca",
+  "t": "c832b07c784e0a7d6d9dced6b35eef29"
  },
  "Marina": {
-  "s": "bb4faa3ad94a85b9",
-  "c": "8b978b2eaa03242952e98c6d86fa6e9077fa081d4f0bec916180",
-  "t": "2c4ae435e1a1f26674df50ed6e065068"
+  "s": "6e38bf9669e068e4",
+  "c": "0064ad6f7e3323456e38be9966a3164d2600e36b88f67fd006c9",
+  "t": "f4bec176101931201cc7f4a4d6b0014b"
  },
  "Nathan": {
-  "s": "e8d6ac309a4d2666",
-  "c": "99ef92e7159c5b0aa98e090cbfdccc19217d77929c9200399a5c",
-  "t": "93ac82f81ecc1d29b2f66d67eabdfe04"
+  "s": "33e0ebd46305e804",
+  "c": "617b368216d5e82e1a6deeb41982778a998e5800142f107bd505",
+  "t": "2ad5c110b6218e12a23f5f7f05642fd6"
  },
  "Zander": {
-  "s": "d6482e4d92879db2",
-  "c": "0a94dd215dfd2d8b6c1260ce8995dffde74262e20720348a97",
-  "t": "df7be5b6c252000be6cbb834089ba900"
+  "s": "3df33c6f5c7dccf0",
+  "c": "ba007b902fa9f62118a575c9ee9ef987f1d9393891b7019ad5",
+  "t": "2a767b5780d9a3ac469ef2b501e062f9"
  },
  "Isaac": {
-  "s": "23087e72d7e9f364",
-  "c": "698fb3f0b0cb9d5c68a61a305ade720ee183b49846e7bcc648",
-  "t": "5e7fda6129fae3aec6d25e9e407f36a8"
+  "s": "c62e9032b4f8274e",
+  "c": "52f2191c88c6457019c99faf1d9031b7942c9082d1c0d38305",
+  "t": "602ac7d9af0a7b87a28dbc357476b1b1"
  },
  "Jonah": {
-  "s": "58416a227d0daf92",
-  "c": "69945dd893463b020a5e26bb424d8d8eb66a6738a97cebbdd3d5",
-  "t": "a4147f285df8136a48aa19b3dd3f0c19"
+  "s": "09d4dca218b5529a",
+  "c": "ea1088ac0cec96b5b72c26bd30338408c8458edafb43744ad96a",
+  "t": "45d69ed8dbd9178fbbc77bfb77559ab5"
  },
  "Zavien": {
-  "s": "f7d7f381310c8dd5",
-  "c": "2a33bf90b930a268844999a531ab09b2aa1a5bfeb82a4e",
-  "t": "3964e4ada63bc1ee6b09d5f770ea4db2"
+  "s": "d6f46c33784bba4a",
+  "c": "1608b77e28aa285565c84b955399fc4a40c7ca19e788f3",
+  "t": "16258f46aa4cc2ab42780c6721474978"
  },
  "Ian": {
-  "s": "f452f822a48382b6",
-  "c": "32574e744b18beb10d16cdb6f1c2632afac1f22cf97ce81580b9",
-  "t": "a1363cc3eb373b34a5a88cc578db927f"
+  "s": "29d885b1ad17f6bb",
+  "c": "53d4827def14886fbb85d99f43225194206241fef741b6aa4e6b",
+  "t": "ce814c5a0cdb85c8010bac2ef59e0632"
+ },
+ "Aaron": {
+  "s": "dd2e1a9fbae9348e",
+  "c": "9c3eb757b4bbf570b9b3e33381a888be1024ba6693d9da76bb",
+  "t": "150f16b4d794bc3922d908cbc94850be"
  }
 };
 /*SANTA-DATA-END*/</script>
@@ -456,8 +461,9 @@ window.SANTA_BLOBS = {
 
   function submitAge() {
     if (refreshLock()) return;
-    const age = parseInt($("ageInput").value, 10);
-    if (!age) { $("age-msg").textContent = "Type your age! 🔢"; shake(); return; }
+    const raw = $("ageInput").value.trim();
+    const age = parseInt(raw, 10);
+    if (raw === "" || isNaN(age)) { $("age-msg").textContent = "Type your age! 🔢"; shake(); return; }
     const result = open(kid, age);
     if (!result) {
       const l = getLock(kid);
@@ -472,7 +478,7 @@ window.SANTA_BLOBS = {
     setLock(kid, { tries: 0, until: 0 });
     $("ageInput").blur();
     $("target").textContent = result.to + "!";
-    $("hint").textContent = `🎈 ${result.to} is ${result.age} years old`;
+    $("hint").textContent = result.months !== undefined ? `👶 ${result.to} is ${result.months} months old` : `🎈 ${result.to} is ${result.age} years old`;
     $("reveal").classList.add("hidden");
     $("gift").className = "gift wiggle";
     show("step-gift");

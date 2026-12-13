@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIVATE = os.path.join(ROOT, "pairings.private.json")
 PAGE = os.path.join(ROOT, "index.html")
 START, END = "/*SANTA-DATA-START*/", "/*SANTA-DATA-END*/"
-MIN_AGE, MAX_AGE = 2, 15  # ages the page's number pad offers / we test against
+MIN_AGE, MAX_AGE = 0, 15  # ages we test against (0 = baby)
 
 
 def age_on(bday: str, on: date) -> int:
@@ -115,7 +115,11 @@ def main():
     blobs = {}
     for giver, rec in pairs.items():
         salt = os.urandom(8).hex()
-        payload = json.dumps({"to": rec, "age": ages[rec]})
+        info = {"to": rec, "age": ages[rec]}
+        if ages[rec] < 2:  # babies: give months so the hint reads "7 months old"
+            b = date.fromisoformat(bday[rec])
+            info["months"] = (event.year - b.year) * 12 + event.month - b.month - (event.day < b.day)
+        payload = json.dumps(info)
         ct, tag = seal(key_for(salt, giver, ages[giver]), payload)
         blobs[giver] = {"s": salt, "c": ct, "t": tag}
         # self-test: only the right age opens it
